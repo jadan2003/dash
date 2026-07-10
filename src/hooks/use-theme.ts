@@ -1,14 +1,21 @@
-/**
- * Learn more about light and dark modes:
- * https://docs.expo.dev/guides/color-schemes/
- */
+import { useMemo } from "react";
+import useColorScheme from "./use-color-scheme";
+import { colors as baseColors } from "../constants/colors";
 
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+export default function useTheme() {
+  const scheme = useColorScheme() || "light";
 
-export function useTheme() {
-  const scheme = useColorScheme();
-  const theme = scheme === 'unspecified' ? 'light' : scheme;
+  const theme = useMemo(() => {
+    const dark = scheme === "dark";
+    return {
+      scheme,
+      colors: {
+        ...baseColors,
+        background: dark ? "#000000" : baseColors.background,
+        text: dark ? "#FFFFFF" : baseColors.text,
+      },
+    };
+  }, [scheme]);
 
-  return Colors[theme];
+  return theme;
 }

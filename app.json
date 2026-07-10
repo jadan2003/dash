@@ -7,25 +7,45 @@
     "icon": "./assets/images/icon.png",
     "scheme": "dash",
     "userInterfaceStyle": "automatic",
+
     "ios": {
       "icon": "./assets/expo.icon"
     },
+
     "android": {
       "package": "com.jadan2003.dash",
+
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyAfttQurd55Dd0iMBvS1EK02nW9pubC39o"
+        }
+      },
+
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
+
       "predictiveBackGestureEnabled": false
     },
+
     "web": {
       "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
+
     "plugins": [
+      [
+        "react-native-maps",
+        {
+          "androidGoogleMapsApiKey": "AIzaSyAfttQurd55Dd0iMBvS1EK02nW9pubC39o"
+        }
+      ],
+
       "expo-router",
+
       [
         "expo-splash-screen",
         {
@@ -34,6 +54,7 @@
           "imageWidth": 76
         }
       ],
+
       "expo-video",
       "expo-image",
       "expo-secure-store",
@@ -43,16 +64,19 @@
       "expo-sharing",
       "expo-mail-composer"
     ],
+
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
+
     "extra": {
       "router": {},
       "eas": {
         "projectId": "86abc9fc-3703-4953-92ee-aacd07358cd9"
       }
     },
+
     "owner": "jadan2003"
   }
 }

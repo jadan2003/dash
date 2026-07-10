@@ -1,21 +1,34 @@
-import { useEffect, useState } from 'react';
-import { useColorScheme as useRNColorScheme } from 'react-native';
+import { useEffect, useState } from "react";
 
-/**
- * To support static rendering, this value needs to be re-calculated on the client side for web
- */
-export function useColorScheme() {
-  const [hasHydrated, setHasHydrated] = useState(false);
+type Scheme = "light" | "dark" | null;
+
+export default function useColorSchemeWeb(): Scheme {
+  const get = (): Scheme => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return null;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  };
+
+  const [scheme, setScheme] = useState<Scheme>(get);
 
   useEffect(() => {
-    setHasHydrated(true);
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const m = window.matchMedia("(prefers-color-scheme: dark)");
+    const handler = (e: MediaQueryListEvent) => setScheme(e.matches ? "dark" : "light");
+
+    if (typeof m.addEventListener === "function") {
+      m.addEventListener("change", handler);
+    } else if (typeof (m as any).addListener === "function") {
+      (m as any).addListener(handler);
+    }
+
+    return () => {
+      if (typeof m.removeEventListener === "function") {
+        m.removeEventListener("change", handler);
+      } else if (typeof (m as any).removeListener === "function") {
+        (m as any).removeListener(handler);
+      }
+    };
   }, []);
 
-  const colorScheme = useRNColorScheme();
-
-  if (hasHydrated) {
-    return colorScheme;
-  }
-
-  return 'light';
+  return scheme;
 }

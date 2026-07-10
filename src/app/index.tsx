@@ -1,4 +1,5 @@
-import SplashVideo from "@/components/splash/splash";
+import { Redirect } from "expo-router";
+
 export default function Index() {
-  return <SplashVideo />;
+  return <Redirect href="/tabs/home" />;
 }
