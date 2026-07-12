@@ -15,10 +15,18 @@ import { useState } from "react";
 import { router } from "expo-router";
 import { useAuth } from "../../context/AuthProvider";
 
+function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return "Something went wrong. Please try again.";
+}
+
 
 export default function Signup() {
 
-  const { sendOtp } = useAuth();
+  const { signup } = useAuth();
 
 
   const [accepted, setAccepted] = useState(false);
@@ -55,7 +63,8 @@ export default function Signup() {
       !firstName ||
       !lastName ||
       !phone ||
-      !email
+      !email ||
+      !password
     ) {
 
       Alert.alert(
@@ -73,31 +82,28 @@ export default function Signup() {
       setLoading(true);
 
 
-      await sendOtp(
-        phone,
-        {
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
-          phone: phone.trim(),
-          email: email.trim(),
-        }
-      );
-
-
-      router.push({
-        pathname: "/verify",
-        params: {
-          phone,
-        },
+      await signup({
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        password,
       });
 
+      Alert.alert(
+        "Verify your email",
+        "Your account has been created. Please verify your email before logging in.",
+      );
 
-    } catch (e: any) {
+      router.push("/login");
+
+
+    } catch (error: unknown) {
 
       Alert.alert(
         "Sign up failed",
-        e?.message ??
-        "Unable to send verification code."
+        getErrorMessage(error) ??
+        "Unable to create your account."
       );
 
 
@@ -455,7 +461,7 @@ const styles = StyleSheet.create({
 
   button: {
     height: 56,
-    backgroundColor: "#AEB4B9",
+    backgroundColor: "#000000",
     borderRadius: 16,
     justifyContent: "center",
     alignItems: "center",

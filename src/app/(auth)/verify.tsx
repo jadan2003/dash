@@ -11,25 +11,24 @@ import {
 } from "react-native";
 
 import { useState } from "react";
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "expo-router";
 import { useAuth } from "../../context/AuthProvider";
+
+function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return "Something went wrong. Please try again.";
+}
 
 
 export default function Verify() {
 
   const {
-    verifyOtp,
-    pendingSignup,
+    restoreSession,
+    getCurrentUser,
   } = useAuth();
-
-
-  const params = useLocalSearchParams();
-
-
-  const phone =
-    (params.phone as string) ||
-    pendingSignup?.phone ||
-    "";
 
 
   const [otp, setOtp] = useState("");
@@ -40,35 +39,25 @@ export default function Verify() {
 
   const handleVerify = async () => {
 
-    if (!otp || otp.length < 6) {
-
-      Alert.alert(
-        "Invalid OTP",
-        "Enter the 6 digit verification code."
-      );
-
-      return;
-
-    }
-
-
     try {
 
       setLoading(true);
 
 
-      await verifyOtp(phone, otp);
+      await restoreSession();
+
+      await getCurrentUser();
 
 
-      router.replace("/home");
+      router.replace("/tabs/home");
 
 
-    } catch (e: any) {
+    } catch (error: unknown) {
 
       Alert.alert(
         "Verification failed",
-        e?.message ??
-          "Unable to verify code."
+        getErrorMessage(error) ??
+          "Email verification not completed yet. Please verify your email and try again."
       );
 
     } finally {

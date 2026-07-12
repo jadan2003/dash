@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Appearance, ColorSchemeName } from "react-native";
 
 export default function useColorScheme(): ColorSchemeName {
-  const [scheme, setScheme] = useState<ColorSchemeName>(Appearance.getColorScheme());
+  const [scheme, setScheme] = useState<ColorSchemeName>(Appearance.getColorScheme() ?? "light");
 
   useEffect(() => {
     const subscription = Appearance.addChangeListener(({ colorScheme }) => {

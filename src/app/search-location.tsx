@@ -63,7 +63,7 @@ interface RecentPlace {
 
 export default function SearchLocation() {
   const googleRef =
-    useRef<GooglePlacesAutocomplete>(null);
+    useRef<React.ComponentRef<typeof GooglePlacesAutocomplete> | null>(null);
 
   const mapRef = useRef<MapView | null>(null);
 
@@ -549,7 +549,7 @@ setMapModalVisible(false);
 
             await saveRecentPlace(place);
 
-            setDestination({ ...place, distanceKm });
+            setDestination(place);
 
             router.push("/ride-preview");
           }}
@@ -667,7 +667,9 @@ mapRegionRef.current = region;
           </View>
 
           <MapView
-            ref={(r) => (mapRef.current = r)}
+            ref={(r) => {
+              mapRef.current = r;
+            }}
             style={styles.map}
             initialRegion={mapRegion}
             onRegionChangeComplete={onRegionChangeComplete}

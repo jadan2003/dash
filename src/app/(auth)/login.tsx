@@ -16,16 +16,26 @@ import {
 import { router } from "expo-router";
 import { useAuth } from "../../context/AuthProvider";
 
+function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return "Something went wrong. Please try again.";
+}
+
 
 export default function Login() {
 
   const {
-    sendOtp,
-    checkUserExists,
+    login,
+    forgotPassword,
   } = useAuth();
 
 
-  const [phone, setPhone] = useState("");
+  const [identifier, setIdentifier] = useState("");
+
+  const [password, setPassword] = useState("");
 
   const [loading, setLoading] = useState(false);
 
@@ -33,11 +43,11 @@ export default function Login() {
 
   const handleLogin = async () => {
 
-    if (!phone) {
+    if (!identifier || !password) {
 
       Alert.alert(
         "Missing information",
-        "Enter your phone number."
+        "Enter your email or phone number and password."
       );
 
       return;
@@ -49,52 +59,62 @@ export default function Login() {
 
       setLoading(true);
 
+      await login(identifier, password);
 
-
-      const exists =
-        await checkUserExists(phone);
-
-
-
-      if (!exists) {
-
-        Alert.alert(
-          "Account not found",
-          "No DASH account exists with this phone number. Please sign up first."
-        );
-
-        return;
-
-      }
+      router.replace("/tabs/home");
 
 
 
-      await sendOtp(phone);
-
-
-
-      router.push({
-
-        pathname: "/verify",
-
-        params: {
-
-          phone,
-
-        },
-
-      });
-
-
-
-    } catch (e: any) {
+    } catch (error: unknown) {
 
       Alert.alert(
         "Login failed",
-        e?.message ??
-        "Unable to send verification code."
+        getErrorMessage(error) ??
+        "Unable to authenticate your account."
       );
 
+
+    } finally {
+
+      setLoading(false);
+
+    }
+
+  };
+
+
+  const handleForgotPassword = async () => {
+
+    if (!identifier) {
+
+      Alert.alert(
+        "Missing information",
+        "Enter your email or phone number first."
+      );
+
+      return;
+
+    }
+
+
+    try {
+
+      setLoading(true);
+
+      await forgotPassword(identifier);
+
+      Alert.alert(
+        "Reset link sent",
+        "Check your email for password reset instructions."
+      );
+
+    } catch (error: unknown) {
+
+      Alert.alert(
+        "Password reset failed",
+        getErrorMessage(error) ??
+        "Unable to send password reset email."
+      );
 
     } finally {
 
@@ -147,7 +167,7 @@ export default function Login() {
 
 
           <Text style={styles.label}>
-            Phone Number
+            Email or Phone Number
           </Text>
 
 
@@ -155,15 +175,39 @@ export default function Login() {
 
             style={styles.input}
 
-            value={phone}
+            value={identifier}
 
-            onChangeText={setPhone}
+            onChangeText={setIdentifier}
 
             autoCapitalize="none"
 
-            keyboardType="phone-pad"
+            keyboardType="default"
 
-            placeholder="Enter your phone number"
+            placeholder="Enter your email or phone number"
+
+            placeholderTextColor="#888"
+
+          />
+
+
+          <Text style={styles.label}>
+            Password
+          </Text>
+
+
+          <TextInput
+
+            style={styles.input}
+
+            value={password}
+
+            onChangeText={setPassword}
+
+            autoCapitalize="none"
+
+            secureTextEntry
+
+            placeholder="Enter your password"
 
             placeholderTextColor="#888"
 
@@ -171,7 +215,7 @@ export default function Login() {
 
 
 
-          <TouchableOpacity>
+          <TouchableOpacity onPress={handleForgotPassword}>
 
             <Text style={styles.forgotPassword}>
               Forgot Password?
@@ -326,7 +370,7 @@ forgotPassword:{
 
 loginButton:{
   height:56,
-  backgroundColor:"#AEB4B9",
+  backgroundColor:"#000000",
   borderRadius:16,
   justifyContent:"center",
   alignItems:"center"

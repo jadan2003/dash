@@ -12,6 +12,7 @@ import {
 import BottomNav from "../../components/BottomNav";
 import Map from "../../components/Map";
 import { router } from "expo-router";
+import type { Href } from "expo-router";
 
 import {
   Search,
@@ -28,7 +29,11 @@ import {
 } from "lucide-react-native";
 
 
-const services = [
+const services: Array<{
+  name: string;
+  image: number;
+  route: Href;
+}> = [
   {
     name: "Ride",
     image: require("../../../assets/images/car.png"),
